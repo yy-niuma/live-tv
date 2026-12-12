@@ -233,3 +233,124 @@ sources:
     url: "https://fast.hidns.vip/163189/hoy78"
     enabled: true
     priority: 1
+
+  # === Collect-IPTV 港台精选（2026-12-13 调研新增）===
+  # 来源：https://github.com/zilong7728/Collect-IPTV（每 4 小时在 GitHub runner 上
+  # 测可用性与延迟、去重后发布 best_sorted.m3u，550 条）。
+  #
+  # 为什么不整包引入它的 550 条：其中 ~500 条是大陆县级/地市台，本项目是港台向；
+  # 逐个探活后**只有下面 16 条港台链路通过本项目的验证器**（clean 熔断快照下
+  # 44 条港台候选 28 条可用，其中 16 条是本项目没有的端口）。
+  #
+  # 两个口径要点（踩过）：
+  # 1. **必须用空熔断快照评估**。第一次探活用了 config/stream_health.json，
+  #    里面这些 URL 有历史 bad_count → 4s 超时 / 冻结 0 请求判死，
+  #    44 条只报 1 条可用；清空快照后 28 条可用。旧结论不能当新事实。
+  # 2. 按**归一化台名**比对，不按原始名：16 条里 11 条其实是本项目已有台的
+  #    **备用链路**（翡翠台→TVB 翡翠台、RTHK31→RTHK 31 …），只有 5 条是新台。
+  #    备用链路的价值在产物里体现为 #EXTBACKUP 行（normalize 会按实测健康度
+  #    挑主链，最多留 2 条备用）。
+  #
+  # priority 一律 3：官方/优先源该赢的照旧赢，这些只在主链死掉时接管。
+  - name: "collect-iptv-phoenix-info"
+    display_name: "凤凰资讯台"
+    url: "https://php.jdshipin.com/TVOD/iptv.php?id=fhzx"
+    enabled: true
+    priority: 3
+
+  # 剔除：凤凰香港台（r.jdshipin.com/yDoTN）
+  # EXT-X-MEDIA-SEQUENCE 668032 → 668032（22s 窗口 / target 8s），分片未变 ⇒ 冻结流。本项目已有凤凰香港台，不需要这条。
+
+  # 剔除：八大戏剧台（61.221.215.25:8800/hls/39）
+  # seq 1 → 1（25s 窗口 / target 10s），分片未变 ⇒ 冻结流。验证器判活只看列表可达，**判不出冻结**，必须单独用 scripts/check_freeze.py 过。
+
+  - name: "collect-iptv-tvb-news"
+    display_name: "TVB News"
+    url: "http://r.jdshipin.com/CkuBd"
+    # 允许 http：r.jdshipin.com 无有效 TLS（同 collect-iptv-phoenix-hk）
+    allow_http_reason: "r.jdshipin.com 无有效 TLS（同 collect-iptv-phoenix-hk）"
+    enabled: true
+    priority: 3
+
+  # 美亚C+ 剔除（2026-12-13）：master 偶发返回 200，但**分片恒 000**
+  # （三次 curl 复测：主列表有时有内容、首个分片一次都没成功）；
+  # 本项目验证器连续两轮稳定判死。留在这里只会每轮白探一次。
+  # 若将来它恢复，把下面这条注释改回源条目即可（URL 见 git 历史）。
+
+  # ↓ 以下 11 条是已有台的备用链路（归一化后与现有台同名）
+  - name: "collect-iptv-jade"
+    display_name: "翡翠台"
+    url: "http://r.jdshipin.com/GeWKr"
+    # 允许 http：r.jdshipin.com 无有效 TLS（同 collect-iptv-phoenix-hk）
+    allow_http_reason: "r.jdshipin.com 无有效 TLS（同 collect-iptv-phoenix-hk）"
+    enabled: true
+    priority: 3
+
+  - name: "collect-iptv-jade-1080p"
+    display_name: "TVB翡翠台 1080P"
+    url: "http://php.jdshipin.com:8880/TVOD/iptv.php?id=fct3"
+    # 允许 http：8880 端口无 TLS 服务（https 实测 000）
+    allow_http_reason: "8880 端口无 TLS 服务（https 实测 000）"
+    enabled: true
+    priority: 3
+
+  - name: "collect-iptv-jade-na"
+    display_name: "翡翠台北美版"
+    url: "http://php.jdshipin.com:8880/TVOD/iptv.php?id=j1"
+    # 允许 http：8880 端口无 TLS 服务（同 collect-iptv-jade-1080p）
+    allow_http_reason: "8880 端口无 TLS 服务（同 collect-iptv-jade-1080p）"
+    enabled: true
+    priority: 3
+
+  - name: "collect-iptv-inews"
+    display_name: "无线新闻台"
+    url: "https://php.jdshipin.com/TVOD/iptv.php?id=wxxw"
+    enabled: true
+    priority: 3
+
+  - name: "collect-iptv-tvb-ent-news"
+    display_name: "TVB娱乐新闻台"
+    url: "https://php.jdshipin.com/TVOD/iptv.php?id=tvbylxw"
+    enabled: true
+    priority: 3
+
+  - name: "collect-iptv-tvb-xinghe"
+    display_name: "TVB星河"
+    url: "http://r.jdshipin.com/Voac4"
+    # 允许 http：r.jdshipin.com 无有效 TLS（同 collect-iptv-phoenix-hk）
+    allow_http_reason: "r.jdshipin.com 无有效 TLS（同 collect-iptv-phoenix-hk）"
+    enabled: true
+    priority: 3
+
+  # 剔除：TVBS新闻台（61.221.215.25:8800/hls/9）
+  # seq 38 → 38（25s 窗口 / target 10s），分片未变 ⇒ 冻结流。同 `61.221.215.25:8800` 这一族全冻，项目 2026-10-31 文档已否决过同族源。
+
+  - name: "collect-iptv-tvbs-asia"
+    display_name: "TVBS-Asia"
+    url: "http://38.64.72.148/hls/modn/list/4005/playlist.m3u8"
+    # 允许 http：台湾 HLS 源直连 IP，无 TLS（https 实测 000）
+    allow_http_reason: "台湾 HLS 源直连 IP，无 TLS（https 实测 000）"
+    enabled: true
+    priority: 3
+
+  - name: "collect-iptv-rthk31"
+    display_name: "RTHK31"
+    url: "http://php.jdshipin.com:8880/TVOD/iptv.php?id=rthk31"
+    # 允许 http：8880 端口无 TLS 服务（同 collect-iptv-jade-1080p）
+    allow_http_reason: "8880 端口无 TLS 服务（同 collect-iptv-jade-1080p）"
+    enabled: true
+    priority: 3
+
+  - name: "collect-iptv-rthk32"
+    display_name: "RTHK32"
+    url: "http://php.jdshipin.com:8880/TVOD/iptv.php?id=rthk32"
+    # 允许 http：8880 端口无 TLS 服务（同 collect-iptv-jade-1080p）
+    allow_http_reason: "8880 端口无 TLS 服务（同 collect-iptv-jade-1080p）"
+    enabled: true
+    priority: 3
+
+  - name: "collect-iptv-phoenix"
+    display_name: "凤凰卫视台"
+    url: "https://php.jdshipin.com/TVOD/iptv.php?id=fhzw"
+    enabled: true
+    priority: 3

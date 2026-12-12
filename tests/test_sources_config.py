@@ -75,8 +75,44 @@ def test_required_fields_present(all_sources, field):
 
 
 def test_all_urls_are_https(all_sources):
-    bad = [s["url"] for s in all_sources if not s["url"].startswith("https://")]
-    assert not bad, f"以下源不是 https：{bad}"
+    """默认全部 https；http 必须在 sources.yaml 里**就地**写明理由。
+
+    为什么允许例外（2026-12-13）：实测港台聚合源里有一批链路只有明文
+    —— `r.jdshipin.com` 的 https 会 302 到 `cdn.qd.je` 且该跳最终 000；
+    `php.jdshipin.com:8880` 与台湾直连 IP（`61.221.215.25:8800` /
+    `38.64.72.148`）根本没有 TLS 服务（https 000）。这些是**实测可播**的
+    港台链路（子列表 200 + 分片 2.1MB），丢掉是真损失。
+
+    折中：守卫仍是默认拒绝，但允许逐条登记 `allow_http_reason`。
+    理由写在源条目旁边，不藏在测试里 —— 否则下一个人不知道该不该加。
+    """
+    bad = [
+        s["url"]
+        for s in all_sources
+        if not s["url"].startswith("https://") and not s.get("allow_http_reason")
+    ]
+    assert not bad, f"以下源不是 https 且未登记 allow_http_reason：{bad}"
+
+
+def test_http_exception_reason_is_substantive(all_sources):
+    """登记理由不能是占位符 —— 空白理由等于没登记。"""
+    bad = [
+        s["name"]
+        for s in all_sources
+        if s.get("allow_http_reason") is not None
+        and len(str(s["allow_http_reason"]).strip()) < 10
+    ]
+    assert not bad, f"这些源的 allow_http_reason 太短/为空：{bad}"
+
+
+def test_http_exception_only_on_http_sources(all_sources):
+    """https 源上挂着 allow_http_reason = 过期残留，会掩盖将来被改回 http。"""
+    bad = [
+        s["name"]
+        for s in all_sources
+        if s["url"].startswith("https://") and s.get("allow_http_reason")
+    ]
+    assert not bad, f"https 源上不该有 allow_http_reason：{bad}"
 
 
 def test_priority_within_documented_range(all_sources):
