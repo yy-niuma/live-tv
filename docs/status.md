@@ -34,11 +34,11 @@ git show origin/main:output/hk_merged.m3u | grep -c '^#EXTINF'
 |---|---|
 | 代码规模 | 4,066 行 / 15 个 `.py`；`src/validator.py` 845 行最大，`src/group/categorizer.py` 610 行是分类重心 |
 | 数据源 | 配置 32 个，**启用 30 个**；停用 2 个（`freetv-fun` 域名停服 http=000、`Harbin-byte-iptv` 与 `free-tv-hk` 逐字节相同），原因写在 `config/sources.yaml` 行内注释 |
-| 测试 | `pytest tests/` → **857 passed, 5 xfailed**（共收集 862 项） |
+| 测试 | `pytest tests/` → **868 passed, 5 xfailed**（共收集 873 项，2026-12-12 实测） |
 | 静态检查 | `ruff check src scripts` → All checks passed |
 | 类型检查 | `mypy src/` → 20 errors（CI 里 `continue-on-error`，与基线同量） |
 | 分组成员评测 | `scripts/eval_categorize.py` → **50/51**（唯一残留 `DetetivesMedicos`，脚本故意退 1） |
-| 产物（远端最新） | `stats.json` 求和 9,340 / 52 组；`all` 1,381 条；`hk` **78** 条 |
+| 产物（远端最新 `622fc62`） | `stats.json` 求和 9,354 / 53 组；`all` 1,495 条；`hk` **88** 条 |
 | 逐源体检 | `scripts/check_sources.py` → 每个源都有产出，**0 个零产出** |
 
 ## 怎么读这些数字
