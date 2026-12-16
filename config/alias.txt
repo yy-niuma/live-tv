@@ -246,3 +246,28 @@ TVBNews -> 无线新闻
 浙江钱江台 -> 浙江钱江
 凤凰资讯台 -> 凤凰资讯
 唯心电视台 -> 唯心电视
+
+# ===== 对照外部项目 sammy0101/hk-iptv-auto 的别名表后补的 3 条（2026-12-16）=====
+# 该项目的 CHANNEL_ALIASES 给了 40 个英文/数字别名，逐条在**当天抓取的 22,863 条
+# 真实语料**上跑 normalize_channel_name，只有下面 3 个原始名真的会变。
+# 隔离口径：HEAD 版 src/group/normalize.py + HEAD 版 alias.txt  ←→  工作区，实测
+# 受影响名字 = 3 个，方向全部是「已有台的别名 → 已有台的标准名」，无一例误并。
+#
+# 1) `TVB News Channel`：产物 hk_merged.m3u 里曾与 `无线新闻` 并存两条
+#    （它带的那条是 tvp22.sky4k.top/index1.php）。
+#    key 必须写成**去空格**形态（strip_noise 删掉所有空格），而且必须是完整的
+#    TVBNewsChannel —— 上面已有 `TVBNews -> 无线新闻`，只靠它做子串替换会把
+#    尾巴的 Channel 留在后面，得到 `无线新闻Channel`。
+TVBNewsChannel -> 无线新闻
+# 2) `HOY Infotainment (1080p) [Geo-blocked]`（iptv-org 的英文写法）= HOY 78 资讯台
+HOYInfotainment -> HOY资讯台
+# 3) 两个源（fast.hidns.vip 与 cdn.qd.je）都指向 /163189/hoy78，同一台两个名字
+HOY78资讯台 -> HOY资讯台
+#
+# 刻意**不**收的（按同一份语料实测，会误并或 0 命中）：
+#   jade              → 命中 `Golden Jade (1080p)`，不是 TVB 翡翠台
+#   96台              → 命中 `澳视Macau96台`（澳门台，不是 ViuTVsix）
+#   pearl / inews / tvbfinance / now332 / now331 / cablenews / i-cablenews /
+#   fantastictv / opentv / 77台 / 78台 / 香港开电视 → 语料 0 命中，加了只是噪声
+#   ViuTVsix          → 本项目标准名本来就是 `ViuTV 6`（alias 已有 ViuTVsix -> ViuTV 6），
+#                       语料里 normalize 出 `ViuTVsix` 的名字 0 条，不是缺口

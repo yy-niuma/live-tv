@@ -110,3 +110,49 @@ def test_merge_collapses_tai_variants(aliases):
     merged = merge_duplicate_channels(chans)
     assert len(merged) == 1, f"三条应合并成 1 条，实际 {len(merged)} 条"
     assert len(merged[0]["_backup_urls"]) == 2
+
+
+# ──────────────────────────────────────────────────────────────
+#  2026-12-16：对照外部项目 sammy0101/hk-iptv-auto 的 CHANNEL_ALIASES 补的 3 条
+#  各配一条负向护栏。正负成对是关键：只钉「该合的合了」拦不住把外台一起吸进来。
+# ──────────────────────────────────────────────────────────────
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        # 产物 hk_merged.m3u 里曾与「无线新闻」并存两条（sky4k.top 那条）
+        ("TVB News Channel", "无线新闻"),
+        # iptv-org 的英文写法 = HOY 78 资讯台
+        ("HOY Infotainment (1080p) [Geo-blocked]", "HOY资讯台"),
+        # 两个源（fast.hidns.vip / cdn.qd.je）都指向 /163189/hoy78，同一台两个名字
+        ("HOY 78 资讯台", "HOY资讯台"),
+        ("HOY78资讯台", "HOY资讯台"),
+    ],
+)
+def test_external_alias_gaps_are_merged(aliases, raw, expected):
+    assert normalize_channel_name(raw, aliases) == expected, (
+        f"{raw!r} 应规范化为 {expected!r}，否则产物里同一台会出现两条"
+    )
+
+
+@pytest.mark.parametrize(
+    ("raw", "not_expected"),
+    [
+        # 都是真的「某某 News Channel」，不是 TVB 那条
+        ("Fox News Channel (1080p)", "无线新闻"),
+        ("Alalam News Channel Syria (1080p)", "无线新闻"),
+        ("Dongguan Comprehensive News Channel", "无线新闻"),
+        # 旧的 `TVBNews -> 无线新闻` 子串命中路径必须还在
+        # （别把上面那条改成互斥的精确匹配）
+        ("TVBNews", "无线新闻Channel"),
+        # 「jade」不能当翡翠台：「Golden Jade」是别的台
+        ("Golden Jade (1080p)", "TVB 翡翠台"),
+        # 「96台」不能当 ViuTVsix：澳视 Macau 96 台是澳门台
+        ("澳视Macau96台", "ViuTV 6"),
+        # HOY 77 与 HOY 78 / HOY TV 是不同频道
+        ("HOY TV", "HOY资讯台"),
+        ("HOY77台TV", "HOY资讯台"),
+    ],
+)
+def test_external_alias_gaps_do_not_over_merge(aliases, raw, not_expected):
+    got = normalize_channel_name(raw, aliases)
+    assert got != not_expected, f"{raw!r} 被误并成 {got!r}（应保留原名/别的台）"
