@@ -14,6 +14,45 @@
 
 ---
 
+## [1.3.0] — 2026-12-23（分类口径与评测口径修正 + 台标补齐）
+
+对着「分组侧最后几条已知残留」做的一轮小修：**不改任何分组表结构，只修两处口径 bug + 让评测集能传 group**。
+
+| 提交 | 类型 | 内容 |
+|---|---|---|
+| `99260f3` | `fix(categorize)` | `news_strong` 两条规则由 `\s+` 改 `\s*`：连写形态 `CNNInternational` / `CNNIntl` / `BBCWorldNews` / `BBCNews` 与带空格写法一致归 `📰 新闻财经` |
+| `dacb407` | `feat(eval)` | 评测集第 4 列 `group` → `categorize(name, group)`；`DetetivesMedicos` 写入 `group=Documentary`，评测集 50/51 → **51/51，退出码 0** |
+| `8ff70eb` | `feat(logo)` | `fill_missing_logos.py --apply` 按名核实 CDN 200 后补 8 条台标映射，产物缺图 53 → 44 条 |
+| 本提交 | `docs` | README / architecture / categorize-rework §9 / known-issues / status 全部按本轮实测数字更新（残留 4 条 → 2 条） |
+
+### 两处根因（都不是「以为的」那个）
+
+1. **`CNNInternational` 落 `🌐 国际频道`**，之前文档写「很可能是 `international` 关键词命中、确切分支未定位」——**错的**。
+   真因在 `news_strong`：`r"\bcnn\s+(?:international|intl)\b"` 的 `\s+` 要求品牌名后必须有空白，
+   连写时匹配不上，于是往下走到含裸 `cnn` / `bbc` 的「🌐 国际频道」宽桶（该桶在新闻块**之前**求值）。
+   改成 `(?<![a-z])cnn\s*(?:international|intl)(?![a-z])` 与同形 BBC 规则即可。
+   实测 1,945 条语料（`tests/fixtures` + 当时产物）只变 **8 条**，全是连写形态、方向全为 国际→新闻财经；
+   `CNN Portugal` / `CNNBrasil` / `BBC Persian` / `CNN Indonesia` 仍留国际频道。golden 表补 4 正 4 负。
+2. **`DetetivesMedicos`** 仅凭名字判不出来（源里 `group=Documentary`），`eval_categorize.py` 把 group 写死成 `""`。
+   评测集加**可选第 4 列 group**，`load_tsv()` 解析后传给 `categorize(name, group)`；**没有硬编码任何关键词**。
+   `eval_pairs()` 兼容 2 元 / 3 元行，空数据集仍是退出码 2（不给「0/0 全过」的假绿）。
+
+### 实测结果（本机，2026-12-23）
+
+| 指标 | 本轮前 | 本轮后 |
+|---|---:|---:|
+| `scripts/eval_categorize.py` | 50/51（退 1） | **51/51（退 0）** |
+| `pytest tests/` | 880 passed / 5 xfailed（collect 885） | **889 passed / 5 xfailed**（collect 894；+9 用例 = 7 条 golden + 2 条 eval） |
+| `ruff check src scripts` | pass | pass |
+| `mypy src/` | 20 errors | 20 errors（基线，CI 里 `continue-on-error`） |
+| 产物缺台标（`all` / `hk`） | 53 条 / 3 条 | **44 条（2.9%） / 2 条（2.4%）** |
+| 分组侧残留 | 4 条 | **2 条**（`ATV` 港区判定、`CHANNEL_REGION_PATTERNS` 死数据） |
+
+> 注：产物数字取自远端最新数据提交 `f423114`（`all` 1,517 / `hk` 85 / `stats.json` 求和 9,580）。
+> 本机没有重跑整条流水线 —— 分类与台标改动要等 CI 下一轮才会体现在 `output/`。
+
+---
+
 ## [1.2.0] — 2026-10-29（分组逻辑重构）
 
 对着「分组准确度低、有缺失、区分混乱」做的一次重构。**这是本项目第一次改动分类规则本身**，1.0.0 的规则表原样沿用了半年。

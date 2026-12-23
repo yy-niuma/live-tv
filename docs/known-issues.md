@@ -159,9 +159,13 @@ if len(channels) > 100:
 
 ## 分组相关的残留（另见 `docs/categorize-rework.md` §9）
 
-- `DetetivesMedicos` 判 `🌐 国际`，期望 `📺 纪录片`（评测集唯一不达标项，`eval_categorize.py` 因此退出码 1）。
+- ✅ `DetetivesMedicos`（2026-12-23 已修）：评测集第 4 列加 `group=Documentary`、`eval_categorize.py` 把它传给
+  `categorize()` → `📺 纪录片`。评测集 51/51，退出码 0，**没有硬编码关键词**。
 - `ATV`（亚洲电视，香港）分类 `📡 卫视频道` 且 `is_hk_region('ATV')=False` → 不进 `hk_merged.m3u`。
-- `CNNInternational` 连写落 `🌐 国际频道`，`CNN International` 带空格落 `📰 新闻财经`，确切分支未定位。
+- ✅ `CNNInternational` 连写（2026-12-23 已修）：根因是 `news_strong` 的规则用了 `\s+`（要求品牌名后带空白），
+  连写形态匹配不上就落进含裸 `cnn`/`bbc` 的「🌐 国际频道」宽桶；改成 `(?<![a-z])cnn\s*(?:international|intl)(?![a-z])`
+  与同形 BBC 规则后与带空格写法一致。实测 1,945 条语料只变 8 条（全是连写形态，方向 国际→新闻财经），
+  `CNN Portugal` / `BBC Persian` 等地区版仍在 🌐 国际频道。
 - `CHANNEL_REGION_PATTERNS`（25 条）全仓零引用，是死数据（`categorizer.py:386`）。
 
 ---
@@ -263,9 +267,9 @@ python3 -c "import yaml;d=yaml.safe_load(open('config/sources.yaml'));print(len(
 python -m src.main --help                                # 6 个选项
 .venv/bin/python -m ruff check src scripts               # All checks passed!
 .venv/bin/python -m pytest                               # 323 passed, 7 xfailed
-.venv/bin/python scripts/eval_categorize.py              # 50/51（退出码 1，见下）
+.venv/bin/python scripts/eval_categorize.py              # 51/51，退出码 0（见下）
 ```
 
-`scripts/eval_categorize.py` 的退出码语义是「全部达标才 0」，当前有 1 条已知残留
-（`DetetivesMedicos`），所以它**故意**退出 1。这个脚本没有接进 CI，
-接进去之前要么先修掉那条残留、要么加个 `--allow-known-residuals` 开关。
+`scripts/eval_categorize.py` 的退出码语义是「全部达标才 0」。2026-12-23 起评测集 **51/51 全达标**
+（`DetetivesMedicos` 通过第 4 列 `group` 修好），所以现在可以直接接进 CI 当门禁；
+数据集本身丢了/空了仍然是退出码 2，不会伪装成「全过」。

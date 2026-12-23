@@ -28,17 +28,18 @@ git show origin/main:output/hk_merged.m3u | grep -c '^#EXTINF'
 .venv/bin/python scripts/eval_categorize.py
 ```
 
-## 快照（2026-11-01）
+## 快照（2026-12-23 复核）
 
 | 项目 | 值 |
 |---|---|
-| 代码规模 | 4,066 行 / 15 个 `.py`；`src/validator.py` 845 行最大，`src/group/categorizer.py` 610 行是分类重心 |
-| 数据源 | 配置 32 个，**启用 30 个**；停用 2 个（`freetv-fun` 域名停服 http=000、`Harbin-byte-iptv` 与 `free-tv-hk` 逐字节相同），原因写在 `config/sources.yaml` 行内注释 |
-| 测试 | `pytest tests/` → **868 passed, 5 xfailed**（共收集 873 项，2026-12-12 实测） |
+| 代码规模 | 4,120 行 / 15 个 `.py`（另有 15 个 `scripts/*.py`、34 个测试文件） |
+| 数据源 | 配置 44 个，**启用 42 个**（停用原因写在 `config/sources.yaml` 行内注释） |
+| 测试 | `pytest tests/` → **889 passed, 5 xfailed**（`-o addopts=""` 才打印汇总行；`pytest.ini` 的 `-q` 会连汇总一起吞掉） |
 | 静态检查 | `ruff check src scripts` → All checks passed |
 | 类型检查 | `mypy src/` → 20 errors（CI 里 `continue-on-error`，与基线同量） |
-| 分组成员评测 | `scripts/eval_categorize.py` → **50/51**（唯一残留 `DetetivesMedicos`，脚本故意退 1） |
-| 产物（远端最新 `622fc62`） | `stats.json` 求和 9,354 / 53 组；`all` 1,495 条；`hk` **88** 条 |
+| 分组成员评测 | `scripts/eval_categorize.py` → **51/51，退出码 0**（2026-12-23 起；此前 50/51 退 1） |
+| 产物（远端最新 `f423114`） | `stats.json` 求和 9,580 / 53 组；`all` 1,517 条；`hk` **85** 条 |
+| 台标覆盖 | 产物缺 logo 的频道：`all` 53 条（3.5%）→ 补 9 条后 **44 条（2.9%）**；`hk` 3 条 → **2 条（2.4%）**（`scripts/fill_missing_logos.py` 按名核实 CDN 200 才写表） |
 | 逐源体检 | `scripts/check_sources.py` → 每个源都有产出，**0 个零产出** |
 
 ## 怎么读这些数字

@@ -320,16 +320,25 @@ $ echo $?
 
 ---
 
-## 9. 分组相关的已知残留（未修）
+## 9. 分组相关的残留（2026-12-23 复核：3 条里 2 条已修，1 条仍在）
 
-- `DetetivesMedicos` 仍判 `🌐 国际`，期望 `📺 纪录片`。其数据源 group 是 `Documentary`，
-  但评测集 `known_*.tsv` 只有三列（名字/期望分类/原因）没有 group 列，仅凭名字判不出来。
-  拒绝为单个样本硬编码 → 评测脚本因此退出码 1。
-- `ATV`（亚洲电视，香港）分类为 `📡 卫视频道` 且 `is_hk_region('ATV')=False` → 不进 `hk_merged.m3u`。
+- ✅ **已修** `DetetivesMedicos`：评测集 `known_bugs.tsv` 增第 4 列 `group`，
+  `eval_categorize.py` 的 `load_tsv()` 解析后调用 `categorize(name, group)`；
+  该行写入 `group=Documentary` → 返回 `📺 纪录片`。**没有为它硬编码任何关键词**。
+  评测集从 50/51 → **51/51，退出码 0**。
+- ⚠️ **仍在** `ATV`（亚洲电视，香港）分类为 `📡 卫视频道` 且 `is_hk_region('ATV')=False` → 不进 `hk_merged.m3u`。
   放宽会把土耳其 `ATVAlanya` 一起收进来，取舍未定。
-- `CNNInternational`（无空格连写）落 `🌐 国际频道`，而 `CNN International`（带空格）落 `📰 新闻财经`。
-  新闻块**有** `cnn` 规则，实测把它改成 `(?<![a-z])cnn(?![a-z])` 后连写形态**仍然**落 `🌐 国际频道`，
-  说明更早被「国际频道」宽桶命中（很可能是 `international` 关键词）。**确切分支未定位。**
+- ✅ **已修** `CNNInternational`（连写）落 `🌐 国际频道`，而 `CNN International`（带空格）落 `📰 新闻财经`。
+  根因已定位：**不是**「`international` 宽桶」，而是 `news_strong` 的两条规则写成
+  `r"\bcnn\s+(?:international|intl)\b"` / `r"\bbbc\s+(?:world\s*news|world|news)\b"` ——
+  `\s+` 要求品牌名后必须有空白，连写时匹配不上，于是落到后面含裸 `cnn` / `bbc` 的
+  「🌐 国际频道」宽桶（分支顺序：`news_strong` 在 `intl_kw` 之前，且宽桶在前面就把名字吃掉了）。
+  改成 `r"(?<![a-z])cnn\s*(?:international|intl)(?![a-z])"` + 同形的 BBC 规则。
+  实测 1,945 条语料（`tests/fixtures` + 当时产物）只变 8 条，全部是连写形态
+  （`BBCNews` / `BBCNews24` / `BBCWorld` / `BBCWorldNews` / `CNNInternational` / `CNNIntl` + 两个小写），
+  方向全部 国际频道 → 新闻财经；`CNN Portugal` / `CNNBrasil` / `BBC Persian` / `CNN Indonesia` 仍在 🌐 国际频道。
+  已加正向 + 负向 golden 用例各 4 条。
+
 
 ---
 
@@ -337,13 +346,13 @@ $ echo $?
 
 | 护栏 | 作用 |
 |---|---|
-| `scripts/eval_categorize.py` | 评测集 50/51（24 bugs + 27 good），退出码 1 表示有残留 |
+| `scripts/eval_categorize.py` | 评测集 **51/51**（24 bugs + 27 good），退出码 **0** 表示全达标（2026-12-23 起；此前 50/51 退 1） |
 | `tests/test_categorize_golden.py` | 行为钉死表 + 7 条 logo 契约用例 |
 | `tests/test_known_defects.py` | 8 条 xfail 契约（`strict=True`，修好后会 XPASS 报错提醒摘标记） |
 | `tests/test_category_order_contract.py` | `CATEGORY_ORDER` 契约（11 用例，含「预留分组仍不产出」） |
 
 ```console
-$ .venv/bin/python -m pytest                        # 323 passed, 7 xfailed
-$ .venv/bin/python scripts/eval_categorize.py       # 50/51，退出码 1
+$ .venv/bin/python -m pytest                        # 全绿（数量见 docs/status.md 的快照）
+$ .venv/bin/python scripts/eval_categorize.py       # 51/51，退出码 0
 $ .venv/bin/python -m ruff check src scripts        # All checks passed!
 ```

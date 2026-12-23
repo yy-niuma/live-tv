@@ -355,15 +355,17 @@ v1 的 `{url: bool}` 仍能读（`false` 只种 1 次历史失败，不拿旧快
 - 所有正则以**字符串**形式传给 `re.search`，`re` 的 512 条内部缓存被反复冲掉，时间主要花在重新编译上（审计报告 §3.4 的 cProfile 实测：1,379 频道 40.2s，预编译后 1.0s，约 40×。**该 40× 是那份报告的实测值，本次重构未复测，也未预编译**）。
 - `CATEGORY_ORDER` 里 12 个「预留但当前不产出」的分类仍与 `categorize()` 不对应（§3.9）；
   已由 `tests/test_category_order_contract.py` 的 `RESERVED_CATEGORIES` 钉住——一旦其中某个开始产出，用例失败。
-- 3 条已知残留缺陷（`ATV` 归卫视但 `is_hk_region=False`、`DetetivesMedicos`、`CNNInternational` 落 `🌐 国际频道`）登记在 `docs/categorize-bug-analysis.md` 与 `tests/test_known_defects.py`。原第 4 条 `HOY资讯台` 已修 —— 它其实是重构用 `r"\bhoy\b"` 引入的新回归（`\b` 在 CJK 边界不成立），不是既有缺陷。
+- 分组侧残留（2026-12-23 复核后剩 2 条）：`ATV` 归卫视但 `is_hk_region=False`、`CHANNEL_REGION_PATTERNS` 死数据。
+  原 3 条中的 `DetetivesMedicos`（评测集补第 4 列 `group` 后通过）与 `CNNInternational`（`news_strong` 的 `\s+` 改成 `\s*` 后与带空格写法一致）已修，
+  细节见 `docs/categorize-rework.md` §9。原第 4 条 `HOY资讯台` 更早已修 —— 它其实是重构用 `r"\bhoy\b"` 引入的新回归（`\b` 在 CJK 边界不成立），不是既有缺陷。
 
-回归护栏：`scripts/eval_categorize.py`（`known_bugs.tsv` 24 条 + `known_good.tsv` 27 条，当前 50/51）、`tests/test_categorize_golden.py`（行为钉死表）、`tests/test_known_defects.py`（8 条 xfail 契约）。
+回归护栏：`scripts/eval_categorize.py`（`known_bugs.tsv` 24 条 + `known_good.tsv` 27 条，当前 **51/51，退出码 0**）、`tests/test_categorize_golden.py`（行为钉死表）、`tests/test_known_defects.py`（22 条契约，当前全过；原先的 8 条 xfail 已随缺陷修完摘掉标记）。
 
-### 3.8 `logo_map.py`（302 行）
+### 3.8 `logo_map.py`（350 行）
 
-一张硬编码的 `频道名 → logo URL` 表：`LOGO_MAP` 169 个键（字面量写了 170 对，因有 1 个重复键），`LOGO_MAP_CASE` 是它的小写镜像（169 个键）。入口有 `normalize()` / `get_logo()` / `get_logo_with_fallback()` / `get_logo_fuzzy()`。`generator.build_extinf()` 对**每条**没 logo 的记录调用 `get_logo_fuzzy()`，未命中时做整表线性扫描。
+一张硬编码的 `频道名 → logo URL` 表：`LOGO_MAP` 216 个键（AST 实测 216 对、无重复键；早先 `"viutv"` 的重复定义已清），`LOGO_MAP_CASE` 同数。入口有 `normalize()` / `get_logo()` / `get_logo_with_fallback()` / `get_logo_fuzzy()`。`generator.build_extinf()` 对**每条**没 logo 的记录调用 `get_logo_fuzzy()`，未命中时做整表线性扫描。
 
-已知问题：`"viutv"` 键重复定义（字面量 170 对 → 实际 169 键，后者静默覆盖前者）；`norm_nospace` 分支是给 `strip_noise` 空格 bug 打的补丁；全表线性扫描在放开 100/组截断后会线性放大（§3.4(c)）。
+其中 `# # ==== 按名核实补齐（scripts/fill_missing_logos.py 生成）====` 那一段是**离线 HEAD 核实 CDN 返回 200 才写表**的条目（2026-12-23 又补 8 条：唯心电视 / 天映经典 / 天映频道 / 好消息 / 寰宇新闻 / 年代新闻 / 晋中公共 / TVB1；产物缺 logo 由 53 条降到 44 条）。**不要在运行时按台名拼 CDN URL**：实测有一批台名是 404（`RTHK普通话台`、`TVB无线千禧`、`CH5综合` 等 44 个），拼出来就是静默破图。
 
 ### 3.9 `generator.py`（198 行）
 

@@ -87,7 +87,9 @@ output/all_merged.m3u · output/hk_merged.m3u · output/stats.json
 > 第 4、8、13 条**已修复**（失败退出码 / 分类与港澳台判定不一致 / 两类非直播资源判活），
 > 保留在文档里是为了防止回归。
 
-分组侧另有 4 条残留（`DetetivesMedicos` / `ATV` / `CNNInternational` / `CHANNEL_REGION_PATTERNS` 死数据），
+分组侧另有 **2 条残留**（`ATV` 归卫视但 `is_hk_region=False`、`CHANNEL_REGION_PATTERNS` 死数据）；
+`DetetivesMedicos` 与 `CNNInternational` 已于 2026-12-23 修好（评测集加 `group` 列 / `news_strong` 改
+`\s*` 允许连写），评测集 `scripts/eval_categorize.py` 现在 **51/51、退出码 0**。
 见 [docs/categorize-rework.md](docs/categorize-rework.md) §9。
 
 ## 文档
