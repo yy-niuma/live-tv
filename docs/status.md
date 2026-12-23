@@ -33,13 +33,13 @@ git show origin/main:output/hk_merged.m3u | grep -c '^#EXTINF'
 | 项目 | 值 |
 |---|---|
 | 代码规模 | 4,120 行 / 15 个 `.py`（另有 15 个 `scripts/*.py`、34 个测试文件） |
-| 数据源 | 配置 **47** 个，**启用 45** 个（2026-12-23 补 3 个港澳台聚合源：`titancar98-hk-iptv`、`jokercold-hk-iptv`、`hebijunge-feishu-xfytw`，证据见 [hk-mt-source-topup-2026-12-23.md](hk-mt-source-topup-2026-12-23.md)） |
+| 数据源 | 配置 **49** 个，**启用 47** 个（2026-12-23 两轮共补 5 个港澳台源：`titancar98-hk-iptv`、`jokercold-hk-iptv`、`hebijunge-feishu-xfytw`、`inliang-tvbox-hmt`、`jamsluuuuu-iptv-hk-mo-tw`，证据见 [hk-mt-source-topup-2026-12-23.md](hk-mt-source-topup-2026-12-23.md)） |
 | 测试 | `pytest tests/` → **889 passed, 5 xfailed**（`-o addopts=""` 才打印汇总行；`pytest.ini` 的 `-q` 会连汇总一起吞掉） |
 | 静态检查 | `ruff check src scripts` → All checks passed |
 | 类型检查 | `mypy src/` → 20 errors（CI 里 `continue-on-error`，与基线同量） |
-| 分组成员评测 | `scripts/eval_categorize.py` → **51/51，退出码 0**（2026-12-23 起；此前 50/51 退 1） |
-| 产物（远端最新 `86da6ed`） | `hk_merged` EXTINF **103**（本轮 85 → 103，消失 0；`#EXTBACKUP` 95）、`all_merged` **1,527**、`stats.json` 求和 9,602 / 53 组（前一轮 `f423114`: 9,580 / 1,517 / 85） |
-| 台标覆盖 | `all` 缺 logo **53 条**（本轮新台带进 10 条缺口后，又按名核实 CDN 200 补了 6 条映射：凤凰美洲 / 华藏卫视 / HOY76 / HOY78 / MOMO亲子台 / 生命电视；余 47 个台名实测 404 不写表） |
+| 分组成员评测 | `scripts/eval_categorize.py` → **56/56，退出码 0**（第二轮加了 5 行 golden：4 条 `MulticableTV*` 反向 + `有线电视18` 保护） |
+| 产物（远端最新 `35985c1`） | `hk_merged` EXTINF **174**（同日两轮 85 → 103 → 174；`#EXTBACKUP` 119）、`all_merged` **1,585**、`stats.json` 求和 9,694 / 53 组；其中 `🇹🇼 台湾` **117**（`all_merged` 因 `GROUP_CAP=100` 只到 100） |
+| 台标覆盖 | `all` 缺 logo **48 条**（第一轮按名核实补了 6 条映射：凤凰美洲 / 华藏卫视 / HOY76 / HOY78 / MOMO亲子台 / 生命电视；第二轮新增台只带 1 条缺口，未再跑） |
 | 逐源体检 | `scripts/check_sources.py` → 每个源都有产出，**0 个零产出** |
 
 ## 怎么读这些数字

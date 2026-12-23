@@ -104,3 +104,77 @@ TVBj1  TVB千禧经典  TVB新闻台  ViuTV 6  有线电视18  有线电视财�
   都是**半可靠源**，priority 压到 5；可播率跌破 20% 就该停用。
 - 港澳台台数的结构性上限还是源侧少 + geo-block；再想涨只能要能过 geo-block 的出口，
   或继续找新的聚合源（下一批候选见 `docs/hk-tw-source-research-2026-10-31.md`）。
+
+
+---
+
+# 第二轮（同日）：修 `MulticableTV` 误判 + 再扫 8 个候选 → `hk_merged` 99 → 174
+
+## 1. 修 4 条误判：`cable\s*tv` 缺前置否定
+
+产物里 4 条洪都拉斯台（`tvg-id` 全是 `.hn`）躺在 `hk_merged` 的 📺 有线电视 组：
+
+```
+MulticableTVLasVegas / MulticableTVMorazan / MulticableTVRioLindo / MulticableTVSanAntonio
+```
+
+根因是 `HK_TW_MO_RULES` 的 `r"cable\s*tv"` **没有前置否定** —— `MulticableTV*` 里的
+`cableTV` 子串照样命中 → `categorize` 与 `is_hk_region` 双双为真。
+
+修法照同族惯例（`(?<![a-z])hoy` / `ttv` / `ftv` / `pts` / `cna` 都这么写）：
+
+```python
+r"(?<![a-z])cable\s*tv", r"(?<![a-z])cable_tv"
+```
+
+不加后置断言 —— 中文台名由 `有线电视 / 有線電視 / 开电视 / 開電視` 四条中文规则覆盖。
+逐条跑产物语料核过：只这 4 条改判（→ `🌐 国际`），`有线电视18 / 有线电视新闻` 仍判
+`📺 有线电视` 且 `is_hk_region=True`、`Cable TV HK` 仍命中。golden 加 5 行（4 反向 + 1 保护）。
+
+CI（run `51391756137`，产物 `1642b46`）：hk 102 → **99**（−4 MulticableTV，+1
+`有线电视财经信息台` 上游回流），那 4 条同时从 `all_merged` 消失
+（落入 `🌐 国际` 后被 `GROUP_CAP=100` 截断）。
+
+## 2. 再扫候选（GitHub 搜「港澳台 直播源 / tvb m3u」，逐个 probe）
+
+| 候选 | 解析 | 可播 | 真新台名 | 判定 |
+|---|---:|---:|---:|---|
+| `jamsluuuuu/iptv` `china-hk-mo-tw-live.m3u` | 412 | **245（59.5%）** | **214** | ✅ 采纳 p4 |
+| `Inliang/tvbox` `lib/live-hmt.m3u` | 119 | 73（61.3%） | 15 | ✅ 采纳 p5 |
+| `imDazui/Tvlist-awesome-m3u-m3u8` `台湾香港澳门202506.m3u` | 182 | 68（37.4%） | — | ❌ 仓 2025-11 停更一年 |
+| `dmuxue/iptv-cn` `playlists/hmt.m3u` | 17 | 8（47.1%） | 4（多是别名重复） | ❌ 体量太小 |
+| `l64142139/iptv-hk-tw` | 0（仓里只有 87 字节 README） | — | — | ❌ 无播放列表 |
+| `sammy0101`（**早已启用**，p1）复测 | 34 | 27（79.4%） | 0 | 不新增源，只补证据注释 |
+
+> 「真新台名」= 用 `normalize_channel_name(name, aliases)` 跟产物台名硬比。
+> probe 报的「live-tv 没有的新台」这次是 200 条（jamsluuuuu），硬比后 214 —— **两个数会互相偏离**，
+> 不能只看 probe 报的数字下结论。
+
+## 3. 结果（CI run `51393336328`，产物 `35985c1`）
+
+| 指标 | 第一轮后 `1642b46` | 第二轮后 `35985c1` |
+|---|---:|---:|
+| `hk_merged` EXTINF | 99 | **174（+75，消失 0）** |
+| `🇹🇼 台湾` 组 | 43 | **117** |
+| `all_merged` EXTINF | 1,523 | 1,585 |
+| `#EXTBACKUP`（hk） | 93 | 119 |
+| 缺台标（all） | 47 | 48 |
+| `stats.json` 求和 | 9,615 | 9,694 |
+| 配置源 / 启用源 | 47 / 45 | **49 / 47** |
+
+新增 75 个台名（示例）：`台視HD/台視綜合/華視HD/中視HD/民視HD/民視台灣/公視HD`、
+`八大戲劇/第一/綜合`、`三立 台湾/iNEWS/都会`、`東森幼幼/戏剧/财经`、`中天综合`、
+`TVBS歡乐/精采`、`靖天卡通/中文台`、`momo综合`、`CN卡通频道`、`ANIMAX动畫`、
+`HBO 系列 / CINEMAX / CATCHPLAY电影 / DISCOVERY 系列 / DreamWorks夢工廠`、
+`纬来体育台/纬来电影台`、`东森戏剧台`、`TVBSAsia`、`TVB经典台`、`凤凰电影`、`TaiwanPlus`。
+
+## 4. 这轮的副作用（都记在这）
+
+- **`🇹🇼 台湾` hk=117 但 all=100**：`GROUP_CAP=100` 只截 `all_merged`，`hk_merged` 按设计不截断
+  （`src/generator.py` 注释「ALL 列表受 GROUP_CAP 截断，HK 列表不截断」）→ 现在有 17 条台湾台
+  **只在 hk_merged 里出现**。这是老设计第一次被触发，要不要给 hk 也加 cap 是独立决策，没动。
+- **`all_merged` 掉 25 条**：`🌐 国际` 组被新条目挤满 100 上限后淘汰旧台
+  （`ANTENNA*` 系列、`A24Paraguay`、`Eurosport1Hungary`、`民视新闻`…），属 cap 的固有行为。
+- **单主机风险**：`50.7.38.210` 一家供给 71/245 条（29%），整组「台湾电视（SMT）」全靠它；
+  它挂掉台湾组会明显缩水 → `stream_health.json` 会记录，下轮体检能从可播率看出来。
+- 缺台标只多 1 条（48），未再跑 `fill_missing_logos`。

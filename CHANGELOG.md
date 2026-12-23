@@ -14,6 +14,49 @@
 
 ---
 
+## [1.3.2] — 2026-12-23（同日第二轮：修 `MulticableTV` 误判 + 再补 2 个港澳台源，`hk_merged` 99 → 174）
+
+| 提交 | 类型 | 内容 |
+|---|---|---|
+| `16e0b69` | `fix(categorize)` | `cable\s*tv` / `cable_tv` 加 `(?<![a-z])` 前置否定 → 洪都拉斯 `MulticableTV*` 不再被判香港有线电视 |
+| `a8553ae` | `feat(sources)` | 加 `inliang-tvbox-hmt`（p5）、`jamsluuuuu-iptv-hk-mo-tw`（p4）；`sammy0101` 补证据注释 |
+| `1642b46` | CI 产物 | 误判修复生效：hk 102 → **99**（−4 MulticableTV，+1 有线电视财经信息台 回流） |
+| `35985c1` | CI 产物 | 配置源 47 → **49**、启用 45 → **47**；hk 99 → **174**（+75，消失 0） |
+
+### 误判根因与修法
+
+`HK_TW_MO_RULES` 的 `📺 有线电视` 用 `r"cable\s*tv"` **没有前置否定**，`MulticableTVLasVegas`
+里的 `cableTV` 子串命中 → `categorize` 与 `is_hk_region` 双真 → 进 hk。照同族惯例改
+`(?<![a-z])cable\s*tv`，不加后置断言（中文名由 `有线电视 / 有線電視 / 开电视 / 開電視` 覆盖）。
+golden 加 5 行（4 反向 + `有线电视18` 保护），`eval_categorize` 56/56、`pytest` 889 passed。
+
+### 新增 2 源（probe 实测）
+
+| 源 | 解析 | 可播 | 真新台名（normalize+alias 硬比） |
+|---|---:|---:|---:|
+| `jamsluuuuu/iptv` `china-hk-mo-tw-live.m3u`（p4） | 412 | 245（59.5%） | **214** |
+| `Inliang/tvbox` `lib/live-hmt.m3u`（p5） | 119 | 73（61.3%） | 15 |
+
+否决：`imDazui/Tvlist-awesome-m3u-m3u8`（仓 2025-11 停更，68/182 可播 37.4%）、
+`dmuxue/iptv-cn` `playlists/hmt.m3u`（17 → 8 可播，多别名单）、
+`l64142139/iptv-hk-tw`（仓里只有 87B README，无播放列表）；
+`sammy0101` 本已启用（p1）复测 34 → 27 可播但 **0 个新台名**（纯备用链），只补注释。
+
+### 结果与副作用
+
+- `🇹🇼 台湾` 43 → **117**；`all_merged` 1,523 → 1,585；`#EXTBACKUP`（hk）93 → 119；缺 logo 47 → 48。
+- **`hk_merged` 的台湾 117 条 vs `all_merged` 100 条**：`GROUP_CAP=100` 只截 `all`，
+  `hk` 按设计不截断 → 17 条台湾台只在 hk 里（老设计首次被触发，未改）。
+- `all_merged` 掉 25 条：`🌐 国际` 满 100 后挤掉旧台（`ANTENNA*` 系列、`A24Paraguay`、
+  `Eurosport1Hungary`、`民视新闻`…）。
+- 单主机风险：`50.7.38.210` 供 71/245（29%），整组「台湾电视（SMT）」；下轮体检从
+  `stream_health.json` 看它们是否还在。
+
+全过程与数字见
+[docs/hk-mt-source-topup-2026-12-23.md](docs/hk-mt-source-topup-2026-12-23.md)。
+
+---
+
 ## [1.3.1] — 2026-12-23（补 3 个港澳台聚合源：`hk_merged` 85 → 103）
 
 起因：`hk_merged.m3u` 长期 85~90 条 → 先把漏斗量出来，再按「只加能带来新的、可播的港澳台链路」
