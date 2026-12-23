@@ -260,6 +260,14 @@ LOGO_MAP = {
     "中天娱乐": "https://epg.112114.xyz/logo/%E4%B8%AD%E5%A4%A9%E5%A8%B1%E4%B9%90.png",
     "纬来精采": "https://epg.112114.xyz/logo/%E7%BA%AC%E6%9D%A5%E7%B2%BE%E9%87%87.png",
     "NEWSMAX": "https://epg.112114.xyz/logo/NEWSMAX.png",
+    "唯心电视": "https://epg.112114.xyz/logo/%E5%94%AF%E5%BF%83%E7%94%B5%E8%A7%86.png",
+    "天映经典": "https://epg.112114.xyz/logo/%E5%A4%A9%E6%98%A0%E7%BB%8F%E5%85%B8.png",
+    "天映频道": "https://epg.112114.xyz/logo/%E5%A4%A9%E6%98%A0%E9%A2%91%E9%81%93.png",
+    "好消息": "https://epg.112114.xyz/logo/%E5%A5%BD%E6%B6%88%E6%81%AF.png",
+    "寰宇新闻": "https://epg.112114.xyz/logo/%E5%AF%B0%E5%AE%87%E6%96%B0%E9%97%BB.png",
+    "年代新闻": "https://epg.112114.xyz/logo/%E5%B9%B4%E4%BB%A3%E6%96%B0%E9%97%BB.png",
+    "晋中公共": "https://epg.112114.xyz/logo/%E6%99%8B%E4%B8%AD%E5%85%AC%E5%85%B1.png",
+    "TVB1": "https://epg.112114.xyz/logo/TVB1.png",
 }
 
 
