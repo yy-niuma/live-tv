@@ -110,6 +110,7 @@ output/all_merged.m3u · output/hk_merged.m3u · output/stats.json
 | [docs/categorize-baseline-findings.md](docs/categorize-baseline-findings.md) | 重构前的基线量化（7 类缺陷） |
 | [docs/hk-tw-source-research-2026-10-31.md](docs/hk-tw-source-research-2026-10-31.md) | 港澳台源站专项调研 |
 | [docs/collect-iptv-assessment-2026-12-13.md](docs/collect-iptv-assessment-2026-12-13.md) | Collect-IPTV 评估：44 条港台候选 → 接入 12 条；三个评估陷阱（熔断快照污染 / 冻结流 / 归一化台名） |
+| [docs/hk-mt-source-topup-2026-12-23.md](docs/hk-mt-source-topup-2026-12-23.md) | 港澳台源补充：漏斗实测（143 → 85）、14 个候选源逐个 probe 后的取舍、`hk_merged` 85 → 103 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本变更记录 |
 
 `reports/`（审计报告）与 `.hermes/` 是本地产物，**不入库**，见 `.gitignore`。

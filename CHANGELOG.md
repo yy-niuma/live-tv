@@ -14,6 +14,53 @@
 
 ---
 
+## [1.3.1] — 2026-12-23（补 3 个港澳台聚合源：`hk_merged` 85 → 103）
+
+起因：`hk_merged.m3u` 长期 85~90 条 → 先把漏斗量出来，再按「只加能带来新的、可播的港澳台链路」
+这个口径逐个 probe 候选源。全过程与数据见
+[docs/hk-mt-source-topup-2026-12-23.md](docs/hk-mt-source-topup-2026-12-23.md)。
+
+| 提交 | 类型 | 内容 |
+|---|---|---|
+| `aa3d1a0` | `feat(sources)` | 加 `titancar98-hk-iptv`（p3）与 `jokercold-hk-iptv`（p5） |
+| `d3dc40d` | `feat(sources)` | 加 `hebijunge-feishu-xfytw`（p5，飞书文档镜像） |
+| `70f5edf` / `86da6ed` | CI 产物 | 配置源 44 → **47**、启用 42 → **45** |
+| （docs 提交） | `docs` | 新增本轮的源补充记录；README 文档表、status 快照同步 |
+
+### 漏斗（本机 `--skip-validation` 对照线上）
+
+抓取去重 21,125 → 同名合并 14,252 → 港澳台 **143** → 过可播性门禁 → 线上 **85**。
+即：源侧港澳台只占 1%，而门禁对港台砍 **41%**（对全量只砍 20%）。
+
+### 3 个采纳源（可播率 / 解析 / 重复）
+
+| 源 | 解析 | 可播 | URL 与现产物重复 |
+|---|---:|---:|---:|
+| `Titancar98/hk-iptv` `playlist_full.m3u` | 236 | 105（44.5%） | 24 |
+| `Joker-Cold/HK-IPTV` `COLD_OK.m3u8` | 217 | 179（82.5%） | 31 |
+| `hebijunge-tvbox-config` `deps/feishu-sync/live/xfytw.m3u` | 576 | 102（17.7%） | 5 |
+
+否决 11 个候选，理由都在文档里（子集重复 / 港台 0 条 / 解析 0 条 / 只有内地地方台 /
+TDM 官方 ch1–ch6 除 live5 ch5 外 SSL 握手超时）。
+
+### 结果（CI run `51385023098` → 产物 `86da6ed`）
+
+| 指标 | 前（`1d20d0b`） | 后（`86da6ed`） |
+|---|---:|---:|
+| `hk_merged` EXTINF | 85 | **103（+18，消失 0）** |
+| `#EXTBACKUP`（hk） | 79 | 95 |
+| `all_merged` EXTINF | 1,502 | **1,527** |
+| 分组：台湾 / TVB / 澳门 / 有线 / RTHK / HOY / ViuTV | 39/15/8/5/4/3/3 | **43/18/11/7/6/6/4** |
+
+新增 18 台：`HOY76/77/78`、`RTHK 33/34`、`ViuTV 6`、`TVB新闻台`、`TVBj1`、`TVB千禧经典`、
+`有线电视18`、`有线电视财经信息台`、`澳视葡文`、`澳门Macau`、`澳门综艺`、
+`MOMO亲子台`、`生命电视`、`BBCLifestyle`、`SmithsonianChannel`。
+
+台标：`fill_missing_logos` 又按名核实补 6 条（凤凰美洲 / 华藏卫视 / HOY76 / HOY78 /
+MOMO亲子台 / 生命电视），其余 47 个台名 CDN 404 不写表。
+
+---
+
 ## [1.3.0] — 2026-12-23（分类口径与评测口径修正 + 台标补齐）
 
 对着「分组侧最后几条已知残留」做的一轮小修：**不改任何分组表结构，只修两处口径 bug + 让评测集能传 group**。
