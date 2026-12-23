@@ -38,8 +38,8 @@ git show origin/main:output/hk_merged.m3u | grep -c '^#EXTINF'
 | 静态检查 | `ruff check src scripts` → All checks passed |
 | 类型检查 | `mypy src/` → 20 errors（CI 里 `continue-on-error`，与基线同量） |
 | 分组成员评测 | `scripts/eval_categorize.py` → **56/56，退出码 0**（第二轮加了 5 行 golden：4 条 `MulticableTV*` 反向 + `有线电视18` 保护） |
-| 产物（远端最新 `35985c1`） | `hk_merged` EXTINF **174**（同日两轮 85 → 103 → 174；`#EXTBACKUP` 119）、`all_merged` **1,585**、`stats.json` 求和 9,694 / 53 组；其中 `🇹🇼 台湾` **117**（`all_merged` 因 `GROUP_CAP=100` 只到 100） |
-| 台标覆盖 | `all` 缺 logo **48 条**（第一轮按名核实补了 6 条映射：凤凰美洲 / 华藏卫视 / HOY76 / HOY78 / MOMO亲子台 / 生命电视；第二轮新增台只带 1 条缺口，未再跑） |
+| 产物（远端最新 `db52936`） | `hk_merged` EXTINF **158**（同日三轮 85 → 103 → 174 → 158，最后一次是 5 组「X台/X」别名合并 + 上游漂移）、`all_merged` **1,589**、`stats.json` 求和 9,660 / 53 组；`🇹🇼 台湾` **101**（`hk_merged`） |
+| 台标覆盖 | `all` 缺 logo **47 条**（第一轮按名核实 CDN 200 补了 6 条映射：凤凰美洲 / 华藏卫视 / HOY76 / HOY78 / MOMO亲子台 / 生命电视；之后两轮未再跑） |
 | 逐源体检 | `scripts/check_sources.py` → 每个源都有产出，**0 个零产出** |
 
 ## 怎么读这些数字
