@@ -268,6 +268,12 @@ LOGO_MAP = {
     "年代新闻": "https://epg.112114.xyz/logo/%E5%B9%B4%E4%BB%A3%E6%96%B0%E9%97%BB.png",
     "晋中公共": "https://epg.112114.xyz/logo/%E6%99%8B%E4%B8%AD%E5%85%AC%E5%85%B1.png",
     "TVB1": "https://epg.112114.xyz/logo/TVB1.png",
+    "凤凰美洲": "https://epg.112114.xyz/logo/%E5%87%A4%E5%87%B0%E7%BE%8E%E6%B4%B2.png",
+    "华藏卫视": "https://epg.112114.xyz/logo/%E5%8D%8E%E8%97%8F%E5%8D%AB%E8%A7%86.png",
+    "HOY76": "https://epg.112114.xyz/logo/HOY76.png",
+    "HOY78": "https://epg.112114.xyz/logo/HOY78.png",
+    "MOMO亲子台": "https://epg.112114.xyz/logo/MOMO%E4%BA%B2%E5%AD%90%E5%8F%B0.png",
+    "生命电视": "https://epg.112114.xyz/logo/%E7%94%9F%E5%91%BD%E7%94%B5%E8%A7%86.png",
 }
 
 
