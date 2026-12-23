@@ -98,8 +98,11 @@ HK_TW_MO_RULES = [
         r"now財經", r"now财经", r"now新聞", r"now新闻", r"nownews",
         r"\bnow\b[\s\-]*(?:sports|體育|体育|movies?|影|剧|劇|kids|hbo)",
     ]),
+    # (?<![a-z]) 前置否定：cable\s*tv 会命中 MulticableTVLasVegas 这类的洪都拉斯台
+    # （iptv-org 的 `MulticableTV*.hn`），4 条被误判成香港有线电视、混进了 hk_merged。
+    # 只加前置否定、不加后置断言：中文台名「有线电视18 / 有线电视新闻」由上面两条中文规则覆盖。
     ("📺 有线电视", [r"有线电视", r"有線電視", r"开电视", r"開電視",
-                     r"cable\s*tv", r"cable_tv"]),
+                     r"(?<![a-z])cable\s*tv", r"(?<![a-z])cable_tv"]),
     ("🇲🇴 澳门", [
         r"澳门", r"澳門", r"澳視", r"澳视", r"澳广视", r"澳廣視",
         r"澳亚卫视", r"澳亞衛視", r"macau", r"\btdm\b",   # TDM = 澳门电台/电视（Teledifusão de Macau）

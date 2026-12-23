@@ -17,6 +17,14 @@
 sources:
   # === 最高优先：香港本地源 ===
   - name: "sammy0101"
+    # 2026-12-23 复测（probe_external_m3u，--concurrency 20）：
+    # 解析 34 条 → 可播 27 条（79.4%），全部 group-title="Hong Kong"，与产物 URL 重复仅 3 条。
+    # ⚠️ **0 个新台名**（全部经 normalize+alias 落到已有台：翡翠台/明珠台/RTHK 31/32/
+    # 无线新闻台/TVB Plus/ViuTV/HOY TV/HOY 资讯台/Now 新闻台/有线电视新闻台）→
+    # 它的价值是**备用链**（#EXTBACKUP）：无线新闻台走 h5cdn3.kylintv.tv、cdn.haititivi.com，
+    # 港台電視 32 走 45.192.97.170，有線新聞台走 61.10.2.140/141。
+    # 主机集中度 php.jdshipin.com 9 / r.jdshipin.com 8（最大 9/27）。
+    # 仓库 Actions 自动更新，最近提交 2026-11-02「Auto-update channel list」。
     url: "https://raw.githubusercontent.com/sammy0101/hk-iptv-auto/main/hk_live.m3u"
     enabled: true
     priority: 1
