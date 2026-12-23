@@ -176,6 +176,38 @@ sources:
     enabled: true
     priority: 5
 
+  # === 港澳台补充（2026-12-23 调研新增）===
+  # 现象：hk_merged 常年只有 85~90 条，其中台湾 39、港澳 40（含 4 条误判）。
+  # 本地 `--skip-validation` 抓取实测：抓取去重后 21,125 条 → 同名合并 14,252 条，
+  # 港澳台只有 143 条（占 1%）；再过可播性门禁后只剩 85 条（砍掉 41%，全量只砍 20%）。
+  # 所以这一轮找的是「能带来**新的、可播的**港澳台链路」的聚合源，
+  # 用 `scripts/probe_external_m3u.py`（复用生产 Validator，不是另写一套探测）逐源核实。
+  - name: "titancar98-hk-iptv"
+    # GitHub Actions 自动聚合，pushed 2026-12-23（每日更新）。
+    # 2026-12-23 实测：解析 236 条 → 可播 105 条（44.5%）；
+    # 其中按源自带分组：香港 5 / 澳门 1 / 台湾 16 / 内地 83。
+    # 香港那 5 条里有 RTHK TV 31（rthktv31-live.akamaized.net，官方线另有一条 403 的）、
+    # Pet Club TV、ViuTV；澳门那 1 条是 Lotus TV（cdn4.skygo.mn，现有产物缺）。
+    # 与现有产物 URL 完全重复仅 24 条 → 是真增量。priority=3（每日更新、可播率中等）。
+    url: "https://raw.githubusercontent.com/Titancar98/hk-iptv/main/playlist_full.m3u"
+    enabled: true
+    priority: 3
+
+  - name: "jokercold-hk-iptv"
+    # 2026-12-23 实测：解析 217 条 → 可播 179 条（82.5%）；源自带分组
+    # 🇭🇰香港 95 / 🇹🇼台湾 60 / 🇲🇴澳门 6 / 🌍国际精选 17 / 🕘️更新时间 1。
+    # 真港台台：港台電視 31(6 条)、翡翠台、明珠台、TVB 无线新闻、TVB PLUS、
+    # TVB 千禧经典、TVB 星河、凤凰香港、ViuTV Six、HOY 77、Pet Club、港台電視 32。
+    # 与现有产物 URL 完全重复 31 条。
+    # ⚠️ 两个已知质量问题，留档备查：
+    #   1) 最后更新 2026-11-14（一个月前），属**半停更源** → priority 压到 5；
+    #   2) 源里带一条「更新时间 2026-11-14 20:01:15」的伪频道，且 HBO / beIN SPORTS /
+    #      CGTN / AT-X 这类国际台被源标成 🇭🇰香港 分组。按名分类不受分组误导
+    #      （categorize 用 name+group 合判），但这条伪频道要盯着别进产物。
+    url: "https://raw.githubusercontent.com/Joker-Cold/HK-IPTV/main/COLD_OK.m3u8"
+    enabled: true
+    priority: 5
+
   # === 官方直连（2026-10-30 调研新增）===
   # 调研了 32 个候选源，实测结论：聚合 m3u 源已榨干（新增可播 = 0，
   # 全与现有 19575 条语料重叠）。真正能加的只有**官方直连**。
