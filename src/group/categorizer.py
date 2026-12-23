@@ -499,9 +499,14 @@ def categorize(name: str, group: str, logo: str = "") -> str:
 
     # ── 7. 国际新闻品牌（必须先于「国际频道」宽桶：BBC World News 属新闻，不是泛国际）──
     #  只收「品牌+国际/世界版」的确定写法；地区版（CNN Portugal / CNN Brasil）留在国际频道。
+    #  写法用「前置否定 + 可选空白 + 后缀否定」：`\bcnn\s+...\b` 要求 CNN 与国际版之间有空白，
+    #  连写形态 `CNNInternational` / `CNNIntl` / `BBCWorldNews` 因此漏掉、被下面的
+    #  「🌐 国际频道」宽桶（含裸 `cnn` / `bbc`）先吃掉 —— 与带空格写法分类不一致。
+    #  实测 1,945 条语料（fixtures + 产物）只变 8 条，全部是连写形态、方向 国际 → 新闻财经；
+    #  `CNN Portugal` / `CNNBrasil` / `BBC Persian` / `BBC Earth` 仍留 🌐 国际频道（地区版不抢）。
     news_strong = [
-        r"\bcnn\s+(?:international|intl)\b",
-        r"\bbbc\s+(?:world\s*news|world|news)\b",
+        r"(?<![a-z])cnn\s*(?:international|intl)(?![a-z])",
+        r"(?<![a-z])bbc\s*(?:world\s*news|world|news)(?![a-z])",
     ]
     if _match(name_lower, group_lower, news_strong):
         return "📰 新闻财经"

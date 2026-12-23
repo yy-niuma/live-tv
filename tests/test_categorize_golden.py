@@ -247,6 +247,17 @@ GOLDEN_CASES = [
     # 遗留不一致：CNN 仍归 🌐 国际频道（"国际新闻品牌"规则只覆盖 bbc news / bbc world news），
     # 见 docs/categorize-improvement-proposal.md 的残留问题清单。
     _case("BBC World News", "📰 新闻财经", False),
+    # 连写形态此前漏掉（规则写成 `\bcnn\s+…` 要求品牌名后有空白），被「🌐 国际频道」宽桶吃掉，
+    # 于是 `CNN International` 是新闻、`CNNInternational` 是国际 —— 同一个台两种分类。
+    # 现改为「前置否定 + 可选空白 + 后缀否定」，两种写法一致。
+    _case("CNNInternational", "📰 新闻财经", False),
+    _case("CNNIntl", "📰 新闻财经", False),
+    _case("BBCWorldNews", "📰 新闻财经", False),
+    _case("BBCNews", "📰 新闻财经", False),
+    # 负向护栏：地区版 / 非新闻版不能被上面这条规则抢走（仍留 🌐 国际频道）
+    _case("CNN Portugal", "🌐 国际频道", False),
+    _case("CNNBrasil", "🌐 国际频道", False),
+    _case("BBC Persian", "🌐 国际频道", False),
     _case("CNN", "🌐 国际频道", False),
     _case("NHK World", "🌐 国际频道", False),
     _case("DW", "🌐 国际频道", False),
