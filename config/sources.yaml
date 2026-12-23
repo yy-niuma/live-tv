@@ -208,6 +208,21 @@ sources:
     enabled: true
     priority: 5
 
+  - name: "hebijunge-feishu-xfytw"
+    # hebijunge 仓库里 `deps/feishu-sync/` 是飞书文档同步下来的直播源镜像，
+    # 与已启用的 `hebijunge-tvbox-hktw`（lives/groups/港台.m3u）不是同一份。
+    # 2026-12-23 实测：解析 576 条 → 可播 102 条（17.7%，可播率低是港台源的常态）。
+    # 可播按源自带分组：香港频道 25 / 电影剧场 24 / 新闻财经 14 / 宗教人文 12 /
+    # 其他 8 / 新马 5 / 澳门 4 / 少儿 3 / 台湾 3 / 体育 2 / 综合 2。
+    # 真港台台举例：HOY76/77/78、RTHK31/32/33/34、凤凰中文台/凤凰香港、TVBj1、
+    # 翡翠台/翡翠剧集台、无线新闻台、TVB 娱乐新闻、澳门 Macau / 澳视葡文 / 澳门综艺、
+    # 天映经典、龙华系列、Astro 新马、纬来体育。与现有产物 URL 完全重复仅 5 条。
+    # 主机集中度：cdn.metvbox.stream 25 条、cdn.qd.je 18 条（最大单点 25/102，可接受）。
+    # ⚠️ 它是**飞书文档镜像**，上游文档改结构就会失效 → priority=5，可播率跌破阈值就停用。
+    url: "https://raw.githubusercontent.com/hebijunge/tvbox-config/main/deps/feishu-sync/live/xfytw.m3u"
+    enabled: true
+    priority: 5
+
   # === 官方直连（2026-10-30 调研新增）===
   # 调研了 32 个候选源，实测结论：聚合 m3u 源已榨干（新增可播 = 0，
   # 全与现有 19575 条语料重叠）。真正能加的只有**官方直连**。
