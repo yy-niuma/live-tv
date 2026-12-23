@@ -231,6 +231,31 @@ sources:
     enabled: true
     priority: 5
 
+  # 同一轮再扫一批（GitHub 搜「港澳台 直播源 / tvb m3u」两个 query 命中的近期活跃仓）
+  - name: "inliang-tvbox-hmt"
+    # Inliang/tvbox（★43，pushed 2026-12-23，非 fork）里的 `lib/live-hmt.m3u`（hmt = 港澳台）。
+    # 2026-12-23 实测：解析 119 条 → 可播 73 条（61.3%），源于该文件分组「港澳台频道」；
+    # 与现有产物 URL 完全重复仅 15 条。**真新台名 15 个**（按 normalize+alias 硬比）：
+    # 纬来体育台 / 纬来电影台 / 纬来精彩台 / 东森戏剧台 / 中视经典综艺 / TVBSAsia /
+    # TVB经典台 / 凤凰电影 / 香港佛陀 …
+    # 主机集中度：php.jdshipin.com 14 / r.jdshipin.com 11 / 38.64.72.148 11（最大 14/73）。
+    url: "https://raw.githubusercontent.com/Inliang/tvbox/main/lib/live-hmt.m3u"
+    enabled: true
+    priority: 5
+
+  - name: "jamsluuuuu-iptv-hk-mo-tw"
+    # jamsluuuuu/iptv（★8，pushed 2026-12-23，非 fork）的 `china-hk-mo-tw-live.m3u`。
+    # 2026-12-23 实测：解析 412 条 → 可播 245 条（59.5%）；去重台名 314 个，
+    # 其中 **214 个是产物没有的台名**（台湾 55：台視HD/台視綜合/華視HD/中視HD/民視HD/
+    # 民視台灣/公視HD/八大戲劇/八大第一/八大綜合/靖天卡通/靖天中文台/三立台灣HD、龍華系列；
+    # 以及 CHC影迷/動作/家庭、求索纪录、重温经典、CCTV5+ 体育赛事、CCTV4K超…）。
+    # 与现有产物 URL 完全重复仅 15 条 → 几乎全是新链路。
+    # ⚠️ 主机集中度偏高：50.7.38.210 一家 71 条（占可播 29%），那条中转是「台湾电视（SMT）」
+    #   整组来源 —— 它挂掉台湾组会明显缩水（stream_health 会记下来，下轮体检可见）。
+    url: "https://raw.githubusercontent.com/jamsluuuuu/iptv/main/china-hk-mo-tw-live.m3u"
+    enabled: true
+    priority: 4
+
   # === 官方直连（2026-10-30 调研新增）===
   # 调研了 32 个候选源，实测结论：聚合 m3u 源已榨干（新增可播 = 0，
   # 全与现有 19575 条语料重叠）。真正能加的只有**官方直连**。
