@@ -37,13 +37,17 @@ from src.group.categorizer import categorize  # noqa: E402
 DATASET_FILES = ("known_bugs.tsv", "known_good.tsv")
 
 
-def load_tsv(path: Path) -> list[tuple[str, str]]:
-    """读 `名称\t期望` 两列 tsv；`#` 注释、空行、列数不足的行全部跳过。
+def load_tsv(path: Path) -> list[tuple[str, str, str]]:
+    """读 `名称\\t期望\\t原因[\\tgroup]` → `(名称, 期望, group)`。
 
-    文件不存在时抛 `FileNotFoundError`（由 main 转成退出码 2），不在这里吞掉 ——
-    吞掉会让「数据集丢了」变成「0 个用例全过」。
+    - `#` 注释、空行、列数不足的行全部跳过；
+    - 第 4 列 `group` 可选：数据源自带的 group（如 `Documentary`）参与判定。
+      有的样本**只凭名字判不出来**（`DetetivesMedicos` 就是），必须把源里的 group
+      一起传进 `categorize()` 才有正确口径 —— 见 categorize-improvement-proposal.md §6。
+    - 文件不存在时抛 `FileNotFoundError`（由 main 转成退出码 2），不在这里吞掉 ——
+      吞掉会让「数据集丢了」变成「0 个用例全过」。
     """
-    rows: list[tuple[str, str]] = []
+    rows: list[tuple[str, str, str]] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#"):
             continue
@@ -51,20 +55,23 @@ def load_tsv(path: Path) -> list[tuple[str, str]]:
         if len(parts) < 2:
             continue
         name, expected = parts[0].strip(), parts[1].strip()
+        group = parts[3].strip() if len(parts) > 3 else ""
         if not name or not expected:
             continue
-        rows.append((name, expected))
+        rows.append((name, expected, group))
     return rows
 
 
 def eval_pairs(
-    rows: list[tuple[str, str]],
+    rows: list[tuple],
 ) -> tuple[int, int, list[tuple[str, str, str, str]]]:
-    """返回 (通过数, 总数, 失败明细)"""
+    """返回 (通过数, 总数, 失败明细)。行可以是 2 元或 3 元组（缺 group 视为空串）。"""
     passed = 0
     failures: list[tuple[str, str, str, str]] = []
-    for name, expected in rows:
-        actual = categorize(name, "")
+    for row in rows:
+        name, expected = row[0], row[1]
+        group = row[2] if len(row) > 2 else ""
+        actual = categorize(name, group)
         if actual == expected:
             passed += 1
         else:

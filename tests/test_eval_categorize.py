@@ -69,8 +69,8 @@ def test_load_tsv_parses_two_columns(ev, tmp_path):
     )
 
     assert ev.load_tsv(path) == [
-        ("CCTV5 体育", "📺 央视频道"),
-        ("广东卫视", "📺 广东"),
+        ("CCTV5 体育", "📺 央视频道", ""),
+        ("广东卫视", "📺 广东", ""),
     ]
 
 
@@ -83,7 +83,7 @@ def test_load_tsv_skips_short_and_empty_cell_lines(ev, tmp_path):
         "正常\t🌐 国际\n",
     )
 
-    assert ev.load_tsv(path) == [("正常", "🌐 国际")]
+    assert ev.load_tsv(path) == [("正常", "🌐 国际", "")]
 
 
 def test_load_tsv_only_comment_header_returns_empty(ev, tmp_path):
@@ -108,7 +108,10 @@ def test_load_tsv_repo_dataset_is_readable(ev):
 
     assert len(bugs) >= 20
     assert len(good) >= 20
-    assert all(name and expected for name, expected in bugs + good)
+    assert all(name and expected for name, expected, _group in bugs + good)
+
+    # 数据集里至少有一条带了 group（DetetivesMedicos）：第 4 列是「源里自带的 group」通道
+    assert any(g == "Documentary" for _n, _e, g in bugs), "group 列没被解析出来"
 
 
 def test_dataset_files_constant_matches_shipped_dataset(ev):
@@ -374,3 +377,27 @@ def test_main_help_exits_zero(ev):
         ev.main(["--help"])
 
     assert ei.value.code == 0
+
+
+def test_load_tsv_fourth_column_is_group(ev, tmp_path):
+    path = make_tsv(
+        tmp_path / "d.tsv",
+        "# name\t期望\t原因\tgroup\n"
+        "DetetivesMedicos\t📺 纪录片\t源 group=Documentary\tDocumentary\n"
+        "CCTV1\t📺 央视频道\t无 group\t\n",
+    )
+
+    assert ev.load_tsv(path) == [
+        ("DetetivesMedicos", "📺 纪录片", "Documentary"),
+        ("CCTV1", "📺 央视频道", ""),
+    ]
+
+
+def test_eval_pairs_passes_row_group_to_categorize(ev, monkeypatch):
+    """渲染器按第 3 列 group 调 categorize —— 少了这一步只能靠名字猜，样本必然判错。"""
+    seen: list = []
+    monkeypatch.setattr(ev, "categorize", fake_categorize({"X": "📺 纪录片"}, seen=seen))
+
+    ev.eval_pairs([("X", "📺 纪录片", "Documentary"), ("Y", "🌐 国际")])
+
+    assert seen == [("X", "Documentary", ""), ("Y", "", "")]
