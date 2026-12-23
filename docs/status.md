@@ -38,8 +38,8 @@ git show origin/main:output/hk_merged.m3u | grep -c '^#EXTINF'
 | 静态检查 | `ruff check src scripts` → All checks passed |
 | 类型检查 | `mypy src/` → 20 errors（CI 里 `continue-on-error`，与基线同量） |
 | 分组成员评测 | `scripts/eval_categorize.py` → **51/51，退出码 0**（2026-12-23 起；此前 50/51 退 1） |
-| 产物（远端最新 `f423114`） | `stats.json` 求和 9,580 / 53 组；`all` 1,517 条；`hk` **85** 条 |
-| 台标覆盖 | 产物缺 logo 的频道：`all` 53 条（3.5%）→ 补 9 条后 **44 条（2.9%）**；`hk` 3 条 → **2 条（2.4%）**（`scripts/fill_missing_logos.py` 按名核实 CDN 200 才写表） |
+| 产物（远端最新 `293cc99`，dispatch 于 2026-12-23 13:25Z） | `stats.json` 求和 9,613 / 53 组；`all` **1,502** 条；`hk` **85** 条（前一轮 `f423114`：9,580 / 1,517 / 85 —— `all` 少 15 条是源站波动，本轮两处改动都不做频道过滤） |
+| 台标覆盖 | 同一轮 CI 产物实测：缺 logo `all` **43 条**（前一轮 53）、`hk` **2 条**（前一轮 3）。已在产物里核实 6 个新补台名带上了 `tvg-logo`（`TVB1` / `唯心电视` / `天映频道` / `好消息` / `寰宇新闻` / `年代新闻` / `晋中公共`），`天映经典` 本轮链路挂掉没进产物 |
 | 逐源体检 | `scripts/check_sources.py` → 每个源都有产出，**0 个零产出** |
 
 ## 怎么读这些数字

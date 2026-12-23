@@ -45,11 +45,14 @@
 | `pytest tests/` | 880 passed / 5 xfailed（collect 885） | **889 passed / 5 xfailed**（collect 894；+9 用例 = 7 条 golden + 2 条 eval） |
 | `ruff check src scripts` | pass | pass |
 | `mypy src/` | 20 errors | 20 errors（基线，CI 里 `continue-on-error`） |
-| 产物缺台标（`all` / `hk`） | 53 条 / 3 条 | **44 条（2.9%） / 2 条（2.4%）** |
+| 产物缺台标（`all` / `hk`） | 53 条 / 3 条 | **43 条（2.9%） / 2 条（2.4%）**（CI 产物 `293cc99` 实测） |
 | 分组侧残留 | 4 条 | **2 条**（`ATV` 港区判定、`CHANNEL_REGION_PATTERNS` 死数据） |
 
-> 注：产物数字取自远端最新数据提交 `f423114`（`all` 1,517 / `hk` 85 / `stats.json` 求和 9,580）。
-> 本机没有重跑整条流水线 —— 分类与台标改动要等 CI 下一轮才会体现在 `output/`。
+> 注：产物数字取自远端数据提交 —— 本轮已用 `workflow_dispatch` 触发 CI（run `51342485892`，
+> 全绿：8 个分片 3m18s 内完成、合并与门禁通过），产物提交 `293cc99`：
+> `all` 1,517 → **1,502**、`hk` 85 → 85、`stats.json` 求和 9,580 → **9,613**、
+> 缺台标 `all` 53 → **43** / `hk` 3 → **2**。`all` 少 15 条属源站波动（本轮两处改动都不做频道过滤）。
+> `CNNInternational` 这一轮没进产物（链路挂掉），其分类修复的验证证据是 golden 用例 + 1,945 条语料 diff。
 
 ---
 
